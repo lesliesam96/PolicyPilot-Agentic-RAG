@@ -27,7 +27,7 @@ class GroqLLMClient:
     def complete(self, system: str, messages: list[dict]) -> str:
         response = self._client.chat.completions.create(
             model=self._model,
-            max_tokens=1024,
+            max_tokens=2048,
             messages=[{"role": "system", "content": system}, *messages],
         )
         return response.choices[0].message.content or ""
@@ -53,7 +53,7 @@ class DatabricksGatewayLLMClient:
             "/ai-gateway/mlflow/v1/chat/completions",
             body={
                 "model": self._model_service,
-                "max_tokens": 1024,
+                "max_tokens": 2048,
                 "messages": [{"role": "system", "content": system}, *messages],
             },
         )

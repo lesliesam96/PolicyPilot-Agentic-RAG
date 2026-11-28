@@ -97,9 +97,12 @@ def build_graph(llm: LLMClient, store: VectorStore):
         if not context:
             return {"draft_answer": REFUSAL_MESSAGE}
         system = ANSWER_SYSTEM_PROMPT.format(context=context)
-        draft = llm.complete(
-            system=system, messages=[{"role": "user", "content": state["question"]}]
-        )
+        messages = [{"role": "user", "content": state["question"]}]
+        draft = llm.complete(system=system, messages=messages)
+        if not draft.strip():
+            # Reasoning models occasionally spend their whole budget thinking and return
+            # nothing; one retry avoids a false refusal.
+            draft = llm.complete(system=system, messages=messages)
         return {"draft_answer": draft}
 
     def verify_node(state: AgentState) -> AgentState:
