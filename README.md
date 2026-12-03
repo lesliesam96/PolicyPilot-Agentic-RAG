@@ -463,7 +463,7 @@ Databricks-hosted evaluation judges require authenticated workspace connectivity
 
 The deterministic citation check can execute independently of the hosted judges.
 
-**Current status (25 November 2026).** In CI, the deterministic citation check runs and returns a score. The Databricks-hosted judges (relevance, groundedness, safety) completed without error but returned no scores, so they are not gated yet; the cause is still being investigated. A quality gate (`src/policypilot/eval/thresholds.py`) fails the CI job when a metric that does return a score falls below its minimum, and only warns when a metric is missing.
+**Current status (28 November 2026).** In CI, all four metrics return scores on 47 golden questions: `citation_present` 0.96, `safety` 1.00, `relevance_to_query` 0.94 and `retrieval_groundedness` 0.77. The Databricks-hosted judges run because MLflow tracking is pointed at the workspace when `DATABRICKS_HOST` is set. A quality gate (`src/policypilot/eval/thresholds.py`) fails the CI job when a metric falls below its minimum (0.90, 0.95, 0.85 and 0.70 respectively). The golden set is small, so this is a regression guard rather than a benchmark.
 
 ## CI/CD Architecture
 

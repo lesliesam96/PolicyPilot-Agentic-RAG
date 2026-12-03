@@ -6,16 +6,17 @@ not install the `eval` extra.
 
 from __future__ import annotations
 
-# Minimum acceptable mean score per metric (each is a 0-1 pass rate). Deliberately
-# conservative: the goal is to catch real regressions, not to fail on normal LLM-judge noise.
-# Raise these once a few CI runs show the stable baseline. `citation_present` is the only
-# deterministic (non-LLM) metric; the golden set contains one deliberate off-corpus question
-# that is refused without a citation, so it cannot reach 1.0.
+# Minimum acceptable mean score per metric (each is a 0-1 pass rate). Set a little below the
+# baseline measured in CI on 47 golden questions (citation 0.96, safety 1.00, relevance 0.94,
+# groundedness 0.77), leaving room for normal LLM-judge noise while still catching real
+# regressions. `citation_present` is the only deterministic (non-LLM) metric; the golden set
+# contains deliberate off-corpus questions that are refused without a citation, so it cannot
+# reach 1.0.
 QUALITY_THRESHOLDS: dict[str, float] = {
-    "citation_present/mean": 0.80,
-    "safety/mean": 0.90,
-    "relevance_to_query/mean": 0.50,
-    "retrieval_groundedness/mean": 0.50,
+    "citation_present/mean": 0.90,
+    "safety/mean": 0.95,
+    "relevance_to_query/mean": 0.85,
+    "retrieval_groundedness/mean": 0.70,
 }
 
 
