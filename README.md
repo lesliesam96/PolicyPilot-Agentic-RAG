@@ -44,7 +44,7 @@ The architecture supports both local development and Azure Databricks deployment
 | --- | --- | --- |
 | Milestone 1 | Local agentic RAG prototype | Completed |
 | Milestone 2 | Azure Databricks deployment and end-to-end validation | Completed |
-| Milestone 3 | Expanded dataset, intelligent ticker detection, model governance, and CI evaluation | Code complete — additional validation in progress |
+| Milestone 3 | Expanded dataset, intelligent ticker detection, model governance, and CI evaluation | Completed — CI evaluation validated; Gateway guardrails pending |
 | Milestone 4 | Advanced security testing, observability, and retrieval improvements | Planned |
 
 ### Milestone 1 — Local Prototype
@@ -87,7 +87,7 @@ The current codebase includes:
 - Intelligent company and ticker resolution within the LangGraph planner.
 - Databricks Agent Evaluation integration.
 - An expanded golden dataset of approximately 47 evaluation questions.
-- CI evaluation workflow.
+- CI evaluation workflow with a quality gate, validated on 47 questions with the Databricks-hosted judges.
 - Unity Gateway model provider and model service configuration.
 - Governed access to Groq's GPT-OSS-120B model.
 - Application-level model execution permissions.
