@@ -320,13 +320,13 @@ Unity Catalog provides centralized governance for the regulatory document datase
 The cloud dataset is stored in:
 
 ```text
-policypilot_dev.filings.chunks
+topsecretcatalog.filings.chunks
 ```
 
 The Delta table contains document text, vector embeddings, and source metadata.
 
 ```sql id="u7p2c9"
-CREATE TABLE IF NOT EXISTS policypilot_dev.filings.chunks (
+CREATE TABLE IF NOT EXISTS topsecretcatalog.filings.chunks (
     chunk_id STRING NOT NULL,
     ticker STRING,
     company STRING,
@@ -369,7 +369,7 @@ flowchart LR
 The application accesses the governed model service:
 
 ```text
-policypilot_dev.filings.gpt-oss
+topsecretcatalog.filings.gpt-oss
 ```
 
 The underlying provider routes requests to:

@@ -1,5 +1,5 @@
-"""Tutorial demo: streams the LangGraph agent node-by-node instead of just printing the
-final answer — so learners can see plan -> retrieve -> answer -> verify fire in sequence,
+"""Demo: streams the LangGraph agent node-by-node instead of just printing the
+final answer, so plan -> retrieve -> answer -> verify can be seen firing in sequence,
 with the actual state (search query, resolved ticker, retrieved chunks, citation gate
 pass/fail) at each step.
 

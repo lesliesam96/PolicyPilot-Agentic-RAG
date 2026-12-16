@@ -276,12 +276,12 @@
         <!-- Vector Search Index -->
         <rect class="box data" x="570" y="30" width="220" height="55" rx="8"></rect>
         <text class="title" x="680" y="53" text-anchor="middle">Vector Search Index</text>
-        <text class="sub" x="680" y="69" text-anchor="middle">chunks_index · self-managed 384-dim</text>
+        <text class="sub" x="680" y="69" text-anchor="middle">topsecretindex · self-managed 384-dim</text>
 
         <!-- Unity Catalog table -->
         <rect class="box data" x="570" y="110" width="220" height="55" rx="8"></rect>
         <text class="title" x="680" y="133" text-anchor="middle">Unity Catalog</text>
-        <text class="sub" x="680" y="149" text-anchor="middle">policypilot_dev.filings.chunks (CDC)</text>
+        <text class="sub" x="680" y="149" text-anchor="middle">topsecretcatalog.filings.chunks (CDC)</text>
 
         <!-- table -> index -->
         <line class="arrow" x1="680" y1="110" x2="680" y2="87" marker-end="url(#arrow)"></line>
@@ -464,7 +464,7 @@
             <td class="cost"><span class="tag free">free at rest</span> pay only for compute used</td>
           </tr>
           <tr>
-            <td class="name">policypilot_dev.filings.chunks</td>
+            <td class="name">topsecretcatalog.filings.chunks</td>
             <td>Unity Catalog Delta table — filing chunks + embeddings, CDC-enabled</td>
             <td class="cost"><span class="tag free">negligible</span> storage only</td>
           </tr>
@@ -494,7 +494,7 @@
             <td class="cost"><span class="tag free">a few cents</span> per-operation pricing</td>
           </tr>
           <tr>
-            <td class="name">policypilot-kv-scope</td>
+            <td class="name">topsecretScope</td>
             <td>AKV-backed secret scope — Databricks' read-only view into the vault</td>
             <td class="cost"><span class="tag free">free</span></td>
           </tr>

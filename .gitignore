@@ -13,3 +13,5 @@ mlflow.db
 .DS_Store
 dist/
 build/
+.claude/
+.agents/

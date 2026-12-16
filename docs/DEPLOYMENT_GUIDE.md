@@ -66,10 +66,10 @@ The ingestion pipeline resolves company tickers to SEC Central Index Keys (CIKs)
 
 Documents are split into approximately 1,200-word chunks with a 200-word overlap. Each chunk is embedded using `all-MiniLM-L6-v2`, which produces 384-dimensional vectors. The same embedding model is used across environments to maintain retrieval compatibility.
 
-The cloud ingestion notebook writes the following schema to `policypilot_dev.filings.chunks`:
+The cloud ingestion notebook writes the following schema to `topsecretcatalog.filings.chunks`:
 
 ```sql
-CREATE TABLE IF NOT EXISTS policypilot_dev.filings.chunks (
+CREATE TABLE IF NOT EXISTS topsecretcatalog.filings.chunks (
     chunk_id STRING NOT NULL,
     ticker STRING,
     company STRING,
@@ -198,7 +198,7 @@ The deployment uses a Premium serverless Azure Databricks workspace with Unity C
 
 ### 1. Provision infrastructure
 
-Create an Azure resource group, a budget with alerts, a Databricks workspace, and a Key Vault. Store the Groq key as `groq-api-key`. Create the `policypilot_dev` catalog, `filings` schema, and Delta chunks table shown above.
+Create an Azure resource group, a budget with alerts, a Databricks workspace, and a Key Vault. Store the Groq key as `groq-api-key`. Create the `topsecretcatalog` catalog, `filings` schema, and Delta chunks table shown above.
 
 An optional Key Vault-backed Databricks secret scope can be configured for notebook use; the deployment workflow reads Key Vault directly.
 
@@ -207,10 +207,10 @@ An optional Key Vault-backed Databricks secret scope can be configured for noteb
 Register a Microsoft Entra ID application and configure a GitHub federated credential matching the `dev` GitHub environment. Grant the deployment principal the required Azure resource and Key Vault permissions, and separately register it in Databricks.
 
 ```sql
-GRANT USE CATALOG ON CATALOG policypilot_dev TO `<deployment-client-id>`;
-GRANT USE SCHEMA ON SCHEMA policypilot_dev.filings TO `<deployment-client-id>`;
-GRANT SELECT, MODIFY ON TABLE policypilot_dev.filings.chunks TO `<deployment-client-id>`;
-GRANT CREATE SERVICE ON SCHEMA policypilot_dev.filings TO `<deployment-client-id>`;
+GRANT USE CATALOG ON CATALOG topsecretcatalog TO `<deployment-client-id>`;
+GRANT USE SCHEMA ON SCHEMA topsecretcatalog.filings TO `<deployment-client-id>`;
+GRANT SELECT, MODIFY ON TABLE topsecretcatalog.filings.chunks TO `<deployment-client-id>`;
+GRANT CREATE SERVICE ON SCHEMA topsecretcatalog.filings TO `<deployment-client-id>`;
 ```
 
 Configure these GitHub environment secrets:
@@ -237,7 +237,7 @@ The model service routes to `openai/gpt-oss-120b`. The application calls it thro
 
 ```text
 POST https://<workspace-url>/ai-gateway/mlflow/v1/chat/completions
-model: policypilot_dev.filings.gpt-oss
+model: topsecretcatalog.filings.gpt-oss
 ```
 
 Trigger the CD workflow in GitHub Actions with target `dev`. The workflow authenticates through OIDC, retrieves the key from Key Vault, and runs:
@@ -255,21 +255,21 @@ Run `notebooks/seed_chunks_table.py` in Databricks. Verify the ingested data:
 
 ```sql
 SELECT ticker, COUNT(*)
-FROM policypilot_dev.filings.chunks
+FROM topsecretcatalog.filings.chunks
 GROUP BY ticker;
 ```
 
-Create a Standard Vector Search endpoint named `policypilot-vs-endpoint` and the `policypilot_dev.filings.chunks_index` index. Select existing embeddings, dimension 384, and triggered updates. Wait until the index is ready and its indexed row count matches the source table. The seeding notebook appends records, so avoid rerunning it against an already populated table unless intentionally reseeding.
+Create a Standard Vector Search endpoint named `aiendpoint` and the `topsecretcatalog.filings.topsecretindex` index. Select existing embeddings, dimension 384, and triggered updates. Wait until the index is ready and its indexed row count matches the source table. The seeding notebook appends records, so avoid rerunning it against an already populated table unless intentionally reseeding.
 
 ### 5. Configure runtime access and start the application
 
 Grant the application's own service principal access independently from the deployment principal:
 
 ```sql
-GRANT USE CATALOG ON CATALOG policypilot_dev TO `<app-client-id>`;
-GRANT USE SCHEMA ON SCHEMA policypilot_dev.filings TO `<app-client-id>`;
-GRANT SELECT ON TABLE policypilot_dev.filings.chunks TO `<app-client-id>`;
-GRANT SELECT ON TABLE policypilot_dev.filings.chunks_index TO `<app-client-id>`;
+GRANT USE CATALOG ON CATALOG topsecretcatalog TO `<app-client-id>`;
+GRANT USE SCHEMA ON SCHEMA topsecretcatalog.filings TO `<app-client-id>`;
+GRANT SELECT ON TABLE topsecretcatalog.filings.chunks TO `<app-client-id>`;
+GRANT SELECT ON TABLE topsecretcatalog.filings.topsecretindex TO `<app-client-id>`;
 ```
 
 Grant endpoint `CAN_USE` and model service `EXECUTE`. Start the application compute and deploy the source directory uploaded by the bundle. The application configuration is located at the repository root:
@@ -303,7 +303,7 @@ The evaluation harness uses a golden dataset and MLflow to record results. The v
 
 ## Engineering challenges and design decisions
 
-The transition from local development to Databricks introduces several infrastructure and integration considerations documented in the original build guide.
+The transition from local development to Databricks introduces several infrastructure and integration considerations documented in this guide.
 
 | Challenge | Resolution |
 |---|---|
