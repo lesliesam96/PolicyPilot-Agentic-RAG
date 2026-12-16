@@ -7,6 +7,38 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white)
+[![CI](https://github.com/lesliesam96/PolicyPilot-Agentic-RAG/actions/workflows/ci.yml/badge.svg)](https://github.com/lesliesam96/PolicyPilot-Agentic-RAG/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+> Ask a question about a company's annual report (SEC 10-K). Get an answer with its sources,
+> or an honest refusal when no source supports it.
+
+## At a glance
+
+| | |
+|---|---|
+| **What it does** | Answers questions over the 10-K filings of 20 US companies, with citations |
+| **How** | LangGraph agent: plan, retrieve, answer, verify. Answers without a citation are rejected |
+| **Runs on** | Local (Chroma + Groq) or Azure Databricks (Vector Search + Unity Gateway) |
+| **Quality gate in CI** | 47 golden questions scored by MLflow judges; the build fails below the minimums |
+
+| Metric (latest CI run) | Score | Minimum |
+|---|---|---|
+| Citation present | 0.96 | 0.90 |
+| Safety | 1.00 | 0.95 |
+| Relevance to query | 0.94 | 0.85 |
+| Retrieval groundedness | 0.77 | 0.70 |
+
+Quick start:
+
+```bash
+make install   # dependencies
+make ingest    # download and index the filings
+make app       # Streamlit UI on http://localhost:8501
+make test      # unit tests
+```
+
+See [CHANGELOG](CHANGELOG.md) for recent changes.
 
 ## Overview
 
