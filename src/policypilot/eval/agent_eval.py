@@ -121,6 +121,10 @@ def run_agent_eval() -> dict:
     print(results.metrics)
 
     failures, missing = check_thresholds(results.metrics)
+    # GitHub Actions turns these workflow commands into annotations on the run page, so the
+    # scores and the failure reason are visible without opening the full log.
+    scores = ", ".join(f"{k} {v:.2f}" for k, v in sorted(results.metrics.items()))
+    print(f"::notice title=Evaluation scores::{scores}")
     print("\nQuality gate")
     for name, minimum in QUALITY_THRESHOLDS.items():
         value = results.metrics.get(name)
@@ -132,10 +136,16 @@ def run_agent_eval() -> dict:
         print("\nQuality gate FAILED:")
         for line in failures:
             print(f"  - {line}")
+        print(f"::error title=Quality gate failed::{'; '.join(failures)}")
         sys.exit(1)
     print("Quality gate passed.")
     return results.metrics
 
 
 if __name__ == "__main__":
-    run_agent_eval()
+    try:
+        run_agent_eval()
+    except Exception as exc:  # surface the real cause as a run annotation, then fail
+        message = " ".join(f"{type(exc).__name__}: {exc}".split())[:400]
+        print(f"::error title=Evaluation crashed::{message}")
+        raise
