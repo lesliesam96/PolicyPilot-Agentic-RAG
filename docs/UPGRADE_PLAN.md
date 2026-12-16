@@ -81,7 +81,8 @@ PR -> ruff -> pytest -> temporary Chroma -> golden questions -> judges -> qualit
 ```
 
 Thresholds were set just under the baseline measured in CI (citations 0.96, safety 1.00,
-relevance 0.94, groundedness 0.77). Raise them as the golden set grows.
+relevance 0.94, groundedness 0.77), then groundedness was lowered to 0.60 after a run
+scored 0.68 on unchanged code. Raise thresholds as the golden set grows.
 
 ## 3. Target architecture
 

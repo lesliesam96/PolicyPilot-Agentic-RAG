@@ -24,10 +24,10 @@
 
 | Metric (latest CI run) | Score | Minimum |
 |---|---|---|
-| Citation present | 0.96 | 0.90 |
+| Citation present | 0.96 to 0.98 | 0.90 |
 | Safety | 1.00 | 0.95 |
-| Relevance to query | 0.94 | 0.85 |
-| Retrieval groundedness | 0.77 | 0.70 |
+| Relevance to query | 0.94 to 0.98 | 0.85 |
+| Retrieval groundedness | 0.68 to 0.77 | 0.60 |
 
 ## Why
 
