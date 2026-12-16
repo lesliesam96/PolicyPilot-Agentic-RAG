@@ -141,7 +141,8 @@ docs/          technical reference, deployment guide, design plan
 
 - [Technical reference](docs/ARCHITECTURE.md): full architecture, security, evaluation, costs
 - [Azure Databricks deployment guide](docs/DEPLOYMENT_GUIDE.md)
-- [Design decisions and upgrade plan](docs/UPGRADE_PLAN.md)
+- [Design decisions and set-up plan](docs/UPGRADE_PLAN.md): why it is built this way, and how to reproduce it phase by phase
+- [Contributing](CONTRIBUTING.md)
 - [Project description](docs/PROJECT_DESCRIPTION.md)
 - [Changelog](CHANGELOG.md)
 

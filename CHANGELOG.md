@@ -4,6 +4,12 @@ Notable changes to PolicyPilot, newest first.
 
 ## 2026-12 — Quality gate and interface
 
+- Test suite grew from 14 to 27 tests: SEC client, an end-to-end test on a real temporary
+  Chroma store, the Streamlit page driven headlessly, and regressions for the empty-answer
+  retry and invented tickers.
+- Added `CONTRIBUTING.md` and a pre-commit configuration (ruff and file hygiene checks).
+- Design plan rewritten as a short decisions record plus a phase-by-phase set-up plan.
+- README condensed; full detail moved to `docs/ARCHITECTURE.md`.
 - Quality gate in CI now uses thresholds set from the measured baseline on 47 golden
   questions (citations 0.90, safety 0.95, relevance 0.85, groundedness 0.70).
 - Streamlit interface redesigned for non-technical readers: plain-language status badges,

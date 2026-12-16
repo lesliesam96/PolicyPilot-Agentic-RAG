@@ -1,43 +1,5 @@
-import json
-
 from policypilot.agent.graph import REFUSAL_MESSAGE, ask
-from policypilot.retrieval.base import SearchResult
-
-
-class FakeStore:
-    def __init__(self, results: list[SearchResult]):
-        self._results = results
-        self.last_ticker: str | None = "unset"
-
-    def upsert(self, ids, texts, metadatas):
-        pass
-
-    def search(self, query: str, k: int = 5, ticker: str | None = None) -> list[SearchResult]:
-        self.last_ticker = ticker
-        return self._results[:k]
-
-
-class FakeLLM:
-    def __init__(
-        self, answer: str, search_query: str = "supply chain risk", ticker: str | None = "AAPL"
-    ):
-        self._answer = answer
-        self._search_query = search_query
-        self._ticker = ticker
-
-    def complete(self, system: str, messages: list[dict]) -> str:
-        if system.startswith("You turn a user's question"):
-            return json.dumps({"search_query": self._search_query, "ticker": self._ticker})
-        if system.startswith("You are PolicyPilot"):
-            return self._answer
-        raise AssertionError(f"Unexpected system prompt: {system[:50]!r}")
-
-
-SAMPLE_RESULT = SearchResult(
-    text="Apple's 10-K discusses reliance on a limited number of suppliers.",
-    score=0.9,
-    metadata={"company": "Apple Inc.", "filing_date": "2025-11-01", "accession_number": "acc-1"},
-)
+from tests.fakes import SAMPLE_RESULT, FakeLLM, FakeStore
 
 
 def test_agent_returns_grounded_answer_with_citation():
@@ -90,3 +52,48 @@ def test_normalize_citations_converts_fullwidth_brackets():
     assert normalize_citations("See ［2］ and [3].") == "See [2] and [3]."
     assert CITATION_RE.search(normalize_citations("Done【12】"))
     assert normalize_citations("No citation here.") == "No citation here."
+
+
+class _FlakyLLM(FakeLLM):
+    """Returns an empty answer for the first `empty_calls` answer requests, like a reasoning
+    model that spends its whole token budget thinking."""
+
+    def __init__(self, empty_calls: int, **kwargs):
+        super().__init__(**kwargs)
+        self.empty_calls = empty_calls
+        self.answer_calls = 0
+
+    def complete(self, system: str, messages: list[dict]) -> str:
+        if system.startswith("You are PolicyPilot"):
+            self.answer_calls += 1
+            if self.answer_calls <= self.empty_calls:
+                return ""
+        return super().complete(system, messages)
+
+
+def test_agent_retries_once_when_the_model_returns_an_empty_answer():
+    llm = _FlakyLLM(empty_calls=1, answer="Apple discloses supplier risk [1].")
+
+    result = ask(llm, FakeStore([SAMPLE_RESULT]), "What supply chain risks does Apple disclose?")
+
+    assert llm.answer_calls == 2
+    assert result["grounded"] is True
+
+
+def test_agent_refuses_when_the_model_keeps_returning_nothing():
+    llm = _FlakyLLM(empty_calls=5, answer="never used [1]")
+
+    result = ask(llm, FakeStore([SAMPLE_RESULT]), "What supply chain risks does Apple disclose?")
+
+    assert llm.answer_calls == 2  # one try plus a single retry, not a loop
+    assert result["final_answer"] == REFUSAL_MESSAGE
+
+
+def test_agent_ignores_a_ticker_that_is_not_in_the_corpus():
+    """The planner LLM can invent a ticker. It must not reach the vector search filter."""
+    store = FakeStore([SAMPLE_RESULT])
+    llm = FakeLLM(answer="Some answer [1].", ticker="ZZZZ")
+
+    ask(llm, store, "What does Zed Corp disclose?")
+
+    assert store.last_ticker is None
