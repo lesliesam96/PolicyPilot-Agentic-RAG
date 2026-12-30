@@ -1,5 +1,7 @@
 # PolicyPilot — Governed Agentic RAG on Azure Databricks
 
+<a href="https://github.com/lesliesam96"><img src="https://raw.githubusercontent.com/lesliesam96/lesliesam96/8435982063e13874a747ebf7523bd88e718faa98/assets/samanthapeak-banner.png" width="640" alt="SamanthaPeak — Intelligence. Engineered for Trust."></a>
+
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Azure](https://img.shields.io/badge/Microsoft-Azure-0078D4)
 ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white)
